@@ -1,0 +1,80 @@
+{
+    "name": "@ismailnakkar/dev-config",
+    "version": "0.1.0",
+    "description": "Shared dev configs for Laravel apps' front ends: a strict tsconfig base, an oxlint config and a vitest preset on happy-dom.",
+    "keywords": [
+        "tsconfig",
+        "oxlint",
+        "vitest",
+        "happy-dom",
+        "laravel"
+    ],
+    "homepage": "https://github.com/ismailnakkar/dev-config",
+    "bugs": {
+        "url": "https://github.com/ismailnakkar/dev-config/issues"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/ismailnakkar/dev-config.git"
+    },
+    "license": "MIT",
+    "author": {
+        "name": "Ismail Nakkar",
+        "email": "juge.steam@gmail.com"
+    },
+    "type": "module",
+    "exports": {
+        "./tsconfig.json": "./tsconfig.json",
+        "./oxlint": {
+            "types": "./oxlint.d.ts",
+            "default": "./oxlint.js"
+        },
+        "./vitest": {
+            "types": "./vitest.d.ts",
+            "default": "./vitest.js"
+        }
+    },
+    "files": [
+        "tsconfig.json",
+        "oxlint.js",
+        "oxlint.d.ts",
+        "vitest.js",
+        "vitest.d.ts"
+    ],
+    "sideEffects": false,
+    "engines": {
+        "node": ">=22.18"
+    },
+    "scripts": {
+        "test": "oxlint --deny-warnings oxlint.js vitest.js test/configs.test.js && node --test test/*.test.js"
+    },
+    "peerDependencies": {
+        "happy-dom": ">=21.0.4",
+        "oxlint": "^1.95.0",
+        "typescript": "^7.0.2",
+        "vitest": "^5.1.2"
+    },
+    "peerDependenciesMeta": {
+        "happy-dom": {
+            "optional": true
+        },
+        "oxlint": {
+            "optional": true
+        },
+        "typescript": {
+            "optional": true
+        },
+        "vitest": {
+            "optional": true
+        }
+    },
+    "devDependencies": {
+        "happy-dom": "^21.0.4",
+        "oxlint": "^1.95.0",
+        "typescript": "^7.0.2",
+        "vitest": "^5.1.2"
+    },
+    "publishConfig": {
+        "access": "public"
+    }
+}

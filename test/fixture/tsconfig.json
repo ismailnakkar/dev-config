@@ -1,0 +1,4 @@
+{
+    "extends": "@ismailnakkar/dev-config/tsconfig.json",
+    "include": ["src/**/*.ts", "vitest.config.ts", "oxlint.config.ts"]
+}

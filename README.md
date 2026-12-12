@@ -1,0 +1,87 @@
+# @ismailnakkar/dev-config
+
+Shared dev configs for a Laravel app's front end, written in TypeScript and tested with Vitest:
+
+- `tsconfig.json`: a strict TypeScript base for Vite page modules, which type-check only (`noEmit`).
+- `oxlint`: oxlint's correctness and suspicious categories as errors, strict equality, no unused variables, no
+  dangling underscores and no console calls.
+- `vitest`: a Vitest preset on happy-dom that restores mocks and unstubs globals after every test.
+
+## Install
+
+```bash
+npm i -D @ismailnakkar/dev-config
+```
+
+Each config's tool is an optional peer, installed by the app: TypeScript 7.0.2+, oxlint 1.95+, Vitest 5.1.2+ with
+happy-dom 21.0.4+. An `oxlint.config.ts` needs Node 22.18+ (24 recommended), which runs TypeScript itself.
+
+## TypeScript
+
+```json
+{
+    "extends": "@ismailnakkar/dev-config/tsconfig.json",
+    "include": ["resources/js/**/*.ts", "tests/js/**/*.ts", "vitest.config.ts", "oxlint.config.ts"]
+}
+```
+
+TypeScript resolves `include` against the file that sets it, so the app keeps its own. The base turns on `strict`,
+`noUncheckedIndexedAccess`, `noImplicitReturns`, `noFallthroughCasesInSwitch` and `noImplicitOverride`, and keeps every
+import as written (`verbatimModuleSyntax`, `isolatedModules`, `erasableSyntaxOnly`): an import TypeScript may elide
+changes the module graph, which decides chunk splitting and obfuscation reachability. It targets ES2022 with the DOM,
+for Vite (`moduleResolution: bundler`).
+
+## oxlint
+
+oxlint reads a shared package's config only from a TypeScript config, `oxlint.config.ts` (`.oxlintrc.json` takes file
+paths only):
+
+```ts
+import devConfig from '@ismailnakkar/dev-config/oxlint';
+import {defineConfig} from 'oxlint';
+
+export default defineConfig({
+    extends: [devConfig],
+    // The app's own: oxlint reads ignorePatterns from the config it loads, never from one it extends.
+    ignorePatterns: ['public/**', 'vendor/**', 'storage/**', 'node_modules/**'],
+});
+```
+
+`no-console` refuses every console call, `warn` and `error` included: a console call left in an obfuscated bundle hands
+an attacker a labelled trace through the code the obfuscation hides. A page reports a failure to its visitor, or to the
+server. A rule the app sets after `extends` replaces the shared one.
+
+## Vitest
+
+```ts
+import devConfig from '@ismailnakkar/dev-config/vitest';
+import {defineConfig, mergeConfig} from 'vitest/config';
+
+export default mergeConfig(devConfig, defineConfig({
+    test: {
+        include: ['tests/js/**/*.test.ts'],
+    },
+}));
+```
+
+The preset sets `environment: 'happy-dom'`, `restoreMocks` and `unstubGlobals`, and leaves the rest to Vitest:
+
+- No `fakeTimers`: Vitest's default fakes every timer API but `nextTick` and `queueMicrotask`, `Date` and `performance`
+  included, which a deadline (`Date.now()`) and ui-behaviours' press grace (`performance.now()`) need.
+- No `server.deps.inline`: running the shared packages through Vite changes which copy of a module a test gets after
+  `vi.resetModules()`, so a suite written for that inlines them in its own config.
+- No `include`: `mergeConfig()` joins arrays, so an `include` here would add to the app's rather than give way.
+
+## Development
+
+`npm test` runs a fixture app with each config: `tsc --showConfig` and a type check (one that passes, one that
+`noUncheckedIndexedAccess` refuses), oxlint over a clean and a dirty file and an ignored built one, and Vitest over the
+preset's promises. The fixture reaches the package by its name, through a `node_modules` link the test makes.
+
+## Upgrading
+
+First release: nothing to upgrade from.
+
+## Licence
+
+MIT.
