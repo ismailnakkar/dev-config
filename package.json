@@ -1,7 +1,7 @@
 {
     "name": "@ismailnakkar/dev-config",
-    "version": "0.1.0",
-    "description": "Shared dev configs for Laravel apps' front ends: a strict tsconfig base, an oxlint config and a vitest preset on happy-dom.",
+    "version": "0.2.0",
+    "description": "Shared dev configs for Laravel apps' front ends and their packages: a strict tsconfig base, a library build base, an oxlint config and a vitest preset on happy-dom.",
     "keywords": [
         "tsconfig",
         "oxlint",
@@ -25,28 +25,30 @@
     "type": "module",
     "exports": {
         "./tsconfig.json": "./tsconfig.json",
+        "./tsconfig.library.json": "./tsconfig.library.json",
         "./oxlint": {
-            "types": "./oxlint.d.ts",
-            "default": "./oxlint.js"
+            "types": "./dist/oxlint.d.ts",
+            "default": "./dist/oxlint.js"
         },
         "./vitest": {
-            "types": "./vitest.d.ts",
-            "default": "./vitest.js"
+            "types": "./dist/vitest.d.ts",
+            "default": "./dist/vitest.js"
         }
     },
     "files": [
         "tsconfig.json",
-        "oxlint.js",
-        "oxlint.d.ts",
-        "vitest.js",
-        "vitest.d.ts"
+        "tsconfig.library.json",
+        "dist"
     ],
     "sideEffects": false,
     "engines": {
         "node": ">=22.18"
     },
     "scripts": {
-        "test": "oxlint --deny-warnings oxlint.js vitest.js test/configs.test.js && node --test test/*.test.js"
+        "build": "rm -rf dist && tsc -p tsconfig.build.json",
+        "typecheck": "tsc -p tsconfig.build.json --noEmit && tsc -p test",
+        "test": "oxlint --deny-warnings src test/configs.test.ts && npm run typecheck && npm run build && node --test test/*.test.ts",
+        "prepack": "npm run build"
     },
     "peerDependencies": {
         "happy-dom": ">=21.0.4",
@@ -69,6 +71,7 @@
         }
     },
     "devDependencies": {
+        "@types/node": "^24.0.0",
         "happy-dom": "^21.0.4",
         "oxlint": "^1.95.0",
         "typescript": "^7.0.2",

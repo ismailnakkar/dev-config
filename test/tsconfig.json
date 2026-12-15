@@ -1,0 +1,11 @@
+{
+    "extends": "../tsconfig.json",
+    "compilerOptions": {
+        // Node runs these files itself, stripping their types.
+        "module": "nodenext",
+        "moduleResolution": "nodenext",
+        "lib": ["ES2022"],
+        "types": ["node"]
+    },
+    "include": ["*.ts"]
+}

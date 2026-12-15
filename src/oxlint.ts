@@ -1,6 +1,8 @@
+import type {OxlintConfig} from 'oxlint';
+
 // A plain object, so loading it needs no oxlint at runtime: an app's oxlint.config.ts passes it to `extends`. No
 // ignorePatterns: oxlint reads those from the app's own config only.
-export default {
+const config: OxlintConfig = {
     categories: {correctness: 'error', suspicious: 'error'},
     env: {browser: true, es2024: true},
     rules: {
@@ -12,3 +14,5 @@ export default {
         'no-console': 'error',
     },
 };
+
+export default config;

@@ -1,0 +1,20 @@
+{
+    "$schema": "https://json.schemastore.org/tsconfig",
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        // A published package's JS runs wherever its importer does, so its imports are written as Node resolves them:
+        // a relative one names its file, `./hold.js`.
+        "module": "nodenext",
+        "moduleResolution": "nodenext",
+
+        "noEmit": false,
+        "declaration": true,
+        // Every export spells its own type, so the declarations read as the package's contract.
+        "isolatedDeclarations": true,
+
+        // ${configDir} is the package's own tsconfig, which extends this one.
+        "rootDir": "${configDir}/src",
+        "outDir": "${configDir}/dist"
+    },
+    "include": ["${configDir}/src"]
+}

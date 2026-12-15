@@ -3,6 +3,7 @@
 Shared dev configs for a Laravel app's front end, written in TypeScript and tested with Vitest:
 
 - `tsconfig.json`: a strict TypeScript base for Vite page modules, which type-check only (`noEmit`).
+- `tsconfig.library.json`: the same base for a published package, which `tsc` builds into `dist/` with its declarations.
 - `oxlint`: oxlint's correctness and suspicious categories as errors, strict equality, no unused variables, no
   dangling underscores and no console calls.
 - `vitest`: a Vitest preset on happy-dom that restores mocks and unstubs globals after every test.
@@ -30,6 +31,25 @@ TypeScript resolves `include` against the file that sets it, so the app keeps it
 import as written (`verbatimModuleSyntax`, `isolatedModules`, `erasableSyntaxOnly`): an import TypeScript may elide
 changes the module graph, which decides chunk splitting and obfuscation reachability. It targets ES2022 with the DOM,
 for Vite (`moduleResolution: bundler`).
+
+## TypeScript packages
+
+```json
+{
+    "extends": "@ismailnakkar/dev-config/tsconfig.library.json"
+}
+```
+
+`tsc` builds the package's `src/` into its `dist/`, JS and `.d.ts` (`${configDir}` resolves both beside the package's
+own `tsconfig.json`). A package publishes `dist/` only: Node strips no types inside `node_modules`. The base adds to the
+strict one:
+
+- `module: nodenext`: the JS runs wherever its importer does, so a relative import names its file (`./hold.js`).
+- `declaration` and `isolatedDeclarations`: every export spells its own type, and the declarations are generated, never
+  written by hand.
+- No source or declaration maps: they lead only to sources a package does not ship.
+
+Its tests type-check against the strict base, in a `tsconfig.json` of their own.
 
 ## oxlint
 
@@ -74,13 +94,16 @@ The preset sets `environment: 'happy-dom'`, `restoreMocks` and `unstubGlobals`, 
 
 ## Development
 
-`npm test` runs a fixture app with each config: `tsc --showConfig` and a type check (one that passes, one that
-`noUncheckedIndexedAccess` refuses), oxlint over a clean and a dirty file and an ignored built one, and Vitest over the
+`npm test` builds the package and runs a fixture app with each config: `tsc --showConfig` and a type check (one that
+passes, one that `noUncheckedIndexedAccess` refuses), a library build (one that passes, one that `nodenext` and
+`isolatedDeclarations` refuse), oxlint over a clean and a dirty file and an ignored built one, and Vitest over the
 preset's promises. The fixture reaches the package by its name, through a `node_modules` link the test makes.
 
 ## Upgrading
 
-First release: nothing to upgrade from.
+### From 0.1
+
+Nothing to change.
 
 ## Licence
 
