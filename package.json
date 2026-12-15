@@ -1,6 +1,6 @@
 {
     "name": "@ismailnakkar/dev-config",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "description": "Shared dev configs for Laravel apps' front ends and their packages: a strict tsconfig base, a library build base, an oxlint config and a vitest preset on happy-dom.",
     "keywords": [
         "tsconfig",

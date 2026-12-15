@@ -1,0 +1,42 @@
+# Publishes an @ismailnakkar npm package when its version tag is pushed, by npm trusted publishing: an OIDC token
+# GitHub mints for this run, so no npm token is stored anywhere. npm checks the CALLING workflow's file name, so each
+# package's trusted publisher names its own `publish.yml`, and both workflows grant `id-token: write`.
+# Provenance is attached on its own for a public package in a public repository.
+name: npm publish
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          # A release build never restores a cache.
+          package-manager-cache: false
+
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install --global npm@^11.5.1
+
+      - name: The tag is the package's version
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+
+      - run: npm ci
+
+      - run: npm test
+
+      # prepack builds dist/.
+      - run: npm publish

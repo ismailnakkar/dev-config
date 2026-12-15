@@ -92,6 +92,32 @@ The preset sets `environment: 'happy-dom'`, `restoreMocks` and `unstubGlobals`, 
   `vi.resetModules()`, so a suite written for that inlines them in its own config.
 - No `include`: `mergeConfig()` joins arrays, so an `include` here would add to the app's rather than give way.
 
+## Publishing
+
+`.github/workflows/npm-publish.yml` publishes a package when its version tag is pushed, by npm trusted publishing (no
+npm token anywhere). It checks that the tag is the package's version, runs `npm ci` and `npm test`, then `npm publish`,
+whose `prepack` builds `dist/`. A package calls it from its own `.github/workflows/publish.yml`:
+
+```yaml
+name: publish
+
+on:
+  push:
+    tags: ['v*']
+
+permissions: {}
+
+jobs:
+  publish:
+    permissions:
+      contents: read
+      id-token: write
+    uses: ismailnakkar/dev-config/.github/workflows/npm-publish.yml@v0.3.0
+```
+
+On npmjs.com, the package's trusted publisher names its repository and `publish.yml`: npm checks the calling workflow.
+Provenance is attached for a public package in a public repository.
+
 ## Development
 
 `npm test` builds the package and runs a fixture app with each config: `tsc --showConfig` and a type check (one that
@@ -100,6 +126,10 @@ passes, one that `noUncheckedIndexedAccess` refuses), a library build (one that 
 preset's promises. The fixture reaches the package by its name, through a `node_modules` link the test makes.
 
 ## Upgrading
+
+### From 0.2
+
+Nothing to change. To publish from CI, add the workflow under Publishing.
 
 ### From 0.1
 
