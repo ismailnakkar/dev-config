@@ -14,8 +14,8 @@ Shared dev configs for a Laravel app's front end, written in TypeScript and test
 npm i -D @ismailnakkar/dev-config
 ```
 
-Each config's tool is an optional peer, installed by the app: TypeScript 7.0.2+, oxlint 1.95+, Vitest 5.1.2+ with
-happy-dom 21.0.4+. An `oxlint.config.ts` needs Node 22.18+ (24 recommended), which runs TypeScript itself.
+Each config's tool is an optional peer that the app installs, and npm checks its range: TypeScript, oxlint, and Vitest
+with happy-dom. An `oxlint.config.ts` needs Node 22.18+ (24 recommended), which runs TypeScript itself.
 
 ## TypeScript
 
